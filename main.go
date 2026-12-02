@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/json"
 	"net"
 	"net/http"
@@ -11,6 +12,9 @@ import (
 	"sync"
 	"time"
 )
+
+//go:embed icon.ico
+var iconICO []byte
 
 const (
 	addr          = "127.0.0.1:47070"
@@ -179,6 +183,10 @@ func main() {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write([]byte(page))
 	})
+	mux.HandleFunc("/icon.ico", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/x-icon")
+		_, _ = w.Write(iconICO)
+	})
 	mux.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
 		writeState(w)
 	})
@@ -238,6 +246,7 @@ const page = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Astaghfirullah Counter</title>
+<link rel="icon" href="/icon.ico">
 <style>
 :root{color-scheme:light dark;--bg:#f6f4ee;--fg:#1d2b24;--card:#ffffff;--accent:#2e7d5a;--mut:#6b776f}
 @media (prefers-color-scheme:dark){:root{--bg:#121a16;--fg:#e8efe9;--card:#1b2620;--accent:#4cc38a;--mut:#93a39a}}
